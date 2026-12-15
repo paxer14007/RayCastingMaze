@@ -1,0 +1,55 @@
+# CLion
+.idea/
+cmake-build-*/
+out/
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+build.ninja
+.ninja_deps
+.ninja_log
+Testing/
+
+# Compiled files
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.exe
+*.out
+*.pdb
+*.ilk
+
+# Debug files
+*.dSYM/
+*.gcda
+*.gcno
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# User-specific settings
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
