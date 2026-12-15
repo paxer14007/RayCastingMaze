@@ -13,12 +13,12 @@ using namespace std;
 
 // ==================== SETTINGS ====================
 
-const int MAZE_SIZE = 13;
+const int MAZE_SIZE = 21;
 
 const float FOV = 60.0f * 3.14159265f / 180.0f;
 
 const float MOVE_SPEED = 3.0f;
-const float ROT_SPEED = 2.0f;
+const float ROT_SPEED = 0.005f;
 
 const float PLAYER_RADIUS = 0.18f;
 
@@ -34,6 +34,8 @@ float playerX = 1.5f;
 float playerY = 1.5f;
 
 float playerAngle = 0.0f;
+float moveAngle =playerAngle;
+
 
 int screenWidth = 800;
 int screenHeight = 600;
@@ -410,8 +412,8 @@ void drawMiniMap(SDL_Renderer* renderer)
         for (int y = 0; y < MAZE_SIZE; ++y)
         {
             SDL_Rect cell = {
-                offsetX + y * cellSize,
-                offsetY + x * cellSize,
+                offsetX + x * cellSize,
+                offsetY + y * cellSize,
                 cellSize - 1,
                 cellSize - 1
             };
@@ -443,8 +445,8 @@ void drawMiniMap(SDL_Renderer* renderer)
 
     // Player position
 
-    float px = offsetX + playerY * cellSize;
-    float py = offsetY + playerX * cellSize;
+    float px = offsetX + playerX * cellSize;
+    float py = offsetY + playerY * cellSize;
 
     SDL_SetRenderDrawColor(
         renderer,
@@ -469,7 +471,7 @@ void drawMiniMap(SDL_Renderer* renderer)
         renderer,
         (int)px,
         (int)py,
-        (int)(px + cosf(playerAngle) * 20),
+        (int)(px+ cosf(playerAngle) * 20),
         (int)(py + sinf(playerAngle) * 20)
     );
 }
@@ -481,12 +483,14 @@ int main()
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
 
+
+
     if (!initSDL(window, renderer))
     {
         SDL_Quit();
         return 1;
     }
-
+    SDL_SetRelativeMouseMode(SDL_TRUE);
     // Initialize maze
 
     for (auto& row : maze)
@@ -507,6 +511,9 @@ int main()
     bool running = true;
 
     SDL_Event event;
+
+    Uint32 buttons;
+    int mouseX, mouseY;
 
     Uint64 previousTime = SDL_GetPerformanceCounter();
 
@@ -540,21 +547,25 @@ int main()
             {
                 running = false;
             }
+
+            // Rotation
+            if (event.type == SDL_MOUSEMOTION)
+            {
+            int deltaX = event.motion.xrel;
+            playerAngle += ROT_SPEED *deltaX;
+
+
+             }
         }
 
         SDL_PumpEvents();
 
-        // Rotation
 
-        if (keys[SDL_SCANCODE_A])
-        {
-            playerAngle -= ROT_SPEED * deltaTime;
-        }
 
-        if (keys[SDL_SCANCODE_D])
-        {
-            playerAngle += ROT_SPEED * deltaTime;
-        }
+
+
+
+
 
         // Normalize angle
 
@@ -566,17 +577,45 @@ int main()
         );
 
         // Movement
-
-        float move = 0.0f;
+        float moveX = 0.0f;
+        float moveY = 0.0f;
 
         if (keys[SDL_SCANCODE_W])
-            move += MOVE_SPEED * deltaTime;
+        {
+            moveX += cosf(playerAngle);
+            moveY += sinf(playerAngle);
+        }
 
         if (keys[SDL_SCANCODE_S])
-            move -= MOVE_SPEED * deltaTime;
+        {
+            moveX -= cosf(playerAngle);
+            moveY -= sinf(playerAngle);
+        }
 
-        float dx = cosf(playerAngle) * move;
-        float dy = sinf(playerAngle) * move;
+        if (keys[SDL_SCANCODE_A])
+        {
+            moveX += cosf(playerAngle - M_PI / 2.0f);
+            moveY += sinf(playerAngle - M_PI / 2.0f);
+        }
+
+        if (keys[SDL_SCANCODE_D])
+        {
+            moveX += cosf(playerAngle + M_PI / 2.0f);
+            moveY += sinf(playerAngle + M_PI / 2.0f);
+        }
+
+        // Normalize movement
+        float length = sqrtf(moveX * moveX + moveY * moveY);
+
+        if (length > 0.0f)
+        {
+            moveX /= length;
+            moveY /= length;
+        }
+
+        // Apply speed and deltaTime
+        float dx = moveX * MOVE_SPEED * deltaTime;
+        float dy = moveY * MOVE_SPEED * deltaTime;
 
         movePlayer(dx, dy);
 
