@@ -1,14 +1,29 @@
+
 cmake_minimum_required(VERSION 3.20)
+
 project(RayCastingMaze)
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include_directories(
         ${CMAKE_SOURCE_DIR}/libraries/SDL2/include/SDL2
         ${CMAKE_SOURCE_DIR}/libraries/SDL2_image/include/SDL2
+
+        ${CMAKE_SOURCE_DIR}
 )
 
-add_executable(RayCastingMaze main.cpp)
+add_executable(RayCastingMaze
+        main.cpp
+
+        Settings/Settings.cpp
+        Game/Game.cpp
+        Maze/Maze.cpp
+        Player/Player.cpp
+        Raycasting/Raycasting.cpp
+        Rendering/Rendering.cpp
+)
+
 target_link_libraries(RayCastingMaze
         ${CMAKE_SOURCE_DIR}/libraries/SDL2/lib/libSDL2.a
         ${CMAKE_SOURCE_DIR}/libraries/SDL2_image/lib/libSDL2_image.a
