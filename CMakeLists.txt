@@ -9,6 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include_directories(
         ${CMAKE_SOURCE_DIR}/libraries/SDL2/include/SDL2
         ${CMAKE_SOURCE_DIR}/libraries/SDL2_image/include/SDL2
+        ${CMAKE_SOURCE_DIR}/libraries/SDL2_ttf/include/SDL2
 
         ${CMAKE_SOURCE_DIR}
 )
@@ -22,15 +23,23 @@ add_executable(RayCastingMaze
         Player/Player.cpp
         Raycasting/Raycasting.cpp
         Rendering/Rendering.cpp
+        Menu/Menu.cpp
+
+
 )
 
 target_link_libraries(RayCastingMaze
         ${CMAKE_SOURCE_DIR}/libraries/SDL2/lib/libSDL2.a
         ${CMAKE_SOURCE_DIR}/libraries/SDL2_image/lib/libSDL2_image.a
+        ${CMAKE_SOURCE_DIR}/libraries/SDL2_ttf/lib/libSDL2_ttf.a
 
         -lsetupapi
         -limm32
         -lversion
         -lcfgmgr32
         -lwinmm
+        -lrpcrt4
 )
+
+file(COPY ${CMAKE_SOURCE_DIR}/assets DESTINATION ${CMAKE_BINARY_DIR})
+

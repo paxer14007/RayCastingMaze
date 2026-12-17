@@ -7,6 +7,7 @@
 #include "Maze/Maze.h"
 #include "Player/Player.h"
 #include "Rendering/Rendering.h"
+#include "Menu/Menu.h"
 
 int main()
 {
@@ -19,6 +20,8 @@ int main()
     initializeMaze();
 
     bool running = true;
+    bool menuOpen = false;
+
     Uint64 previousTime = SDL_GetPerformanceCounter();
 
     const Uint8* keys = SDL_GetKeyboardState(nullptr);
@@ -34,11 +37,21 @@ int main()
         previousTime = currentTime;
         deltaTime = std::min(deltaTime, 0.05f);
 
-        running = processEvents();
+
+        processEvents(menuOpen, running);
 
         SDL_PumpEvents();
-        updatePlayer(keys, deltaTime);
+
+
+        if (!menuOpen)
+            updatePlayer(keys, deltaTime);
+
         renderGame(renderer);
+
+        if (menuOpen)
+            drawMenu(renderer);
+
+        SDL_RenderPresent(renderer);
     }
 
     cleanupSDL(window, renderer);

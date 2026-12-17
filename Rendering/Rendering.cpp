@@ -124,5 +124,5 @@ void renderGame(SDL_Renderer* renderer)
     drawWalls(renderer);
     drawMiniMap(renderer);
 
-    SDL_RenderPresent(renderer);
+
 }

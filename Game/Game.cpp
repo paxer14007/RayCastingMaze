@@ -1,6 +1,7 @@
 #include "Game.h"
 #include "../Settings/Settings.h"
 #include "../Player/Player.h"
+#include "../Menu/Menu.h"
 
 bool initSDL(SDL_Window*& window, SDL_Renderer*& renderer)
 {
@@ -40,29 +41,50 @@ bool initSDL(SDL_Window*& window, SDL_Renderer*& renderer)
         SDL_Quit();
         return false;
     }
+    if (!initMenu())
+    {
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        renderer = nullptr;
+        window = nullptr;
+        SDL_Quit();
+        return false;
+    }
 
     SDL_SetRelativeMouseMode(SDL_TRUE);
     return true;
 }
-
-bool processEvents()
+void processEvents(bool& menuOpen, bool& running)
 {
     SDL_Event event;
 
     while (SDL_PollEvent(&event))
     {
         if (event.type == SDL_QUIT)
-            return false;
+        {
+            running = false;
+            continue;
+        }
+
+        if (menuOpen)
+        {
+            handleMenuEvent(event, menuOpen, running);
+            continue;
+        }
 
         if (event.type == SDL_KEYDOWN &&
-            event.key.keysym.sym == SDLK_ESCAPE)
-            return false;
+            event.key.keysym.sym == SDLK_ESCAPE &&
+            !event.key.repeat)
+        {
+            menuOpen = true;
+            resetMenu();
+            SDL_SetRelativeMouseMode(SDL_FALSE);
+            continue;
+        }
 
         if (event.type == SDL_MOUSEMOTION)
             rotatePlayer(event.motion.xrel);
     }
-
-    return true;
 }
 
 void cleanupSDL(SDL_Window* window, SDL_Renderer* renderer)
