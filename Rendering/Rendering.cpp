@@ -2,9 +2,15 @@
 #include "../Settings/Settings.h"
 #include "../Maze/Maze.h"
 #include "../Raycasting/Raycasting.h"
+#include "../Sprite/Sprite.h"
 
 #include <algorithm>
 #include <cmath>
+#include <vector>
+
+std::vector<Sprite> sprites;
+// فاصله دیوار از دوربین برای هر ستون صفحه
+std::vector<float> zBuffer;
 
 void drawBackground(SDL_Renderer* renderer)
 {
@@ -24,6 +30,8 @@ void drawWalls(SDL_Renderer* renderer)
     const float projectionPlane =
         (screenWidth * 0.5f) / std::tan(FOV * 0.5f);
 
+    zBuffer.resize(screenWidth);
+
     for (int x = 0; x < screenWidth; ++x)
     {
         const float cameraX = 2.0f * x / static_cast<float>(screenWidth) - 1.0f;
@@ -41,6 +49,8 @@ void drawWalls(SDL_Renderer* renderer)
             distance * std::cos(rayAngle - playerAngle);
 
         correctedDistance = std::max(correctedDistance, 0.001f);
+
+        zBuffer[x] = correctedDistance;
 
         const int lineHeight = static_cast<int>(
             projectionPlane * WALL_HEIGHT / correctedDistance
@@ -65,6 +75,8 @@ void drawWalls(SDL_Renderer* renderer)
         SDL_RenderDrawLine(renderer, x, drawStart, x, drawEnd);
     }
 }
+
+
 
 void drawMiniMap(SDL_Renderer* renderer)
 {
@@ -122,7 +134,14 @@ void renderGame(SDL_Renderer* renderer)
 
     drawBackground(renderer);
     drawWalls(renderer);
+    drawSprites(renderer);
     drawMiniMap(renderer);
 
 
+}
+
+
+const std::vector<float>& getZBuffer()
+{
+    return zBuffer;
 }

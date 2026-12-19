@@ -8,6 +8,7 @@
 #include "Player/Player.h"
 #include "Rendering/Rendering.h"
 #include "Menu/Menu.h"
+#include "Sprite/Sprite.h"
 
 int main()
 {
@@ -18,6 +19,12 @@ int main()
         return 1;
 
     initializeMaze();
+
+    if (!initializeSprites(renderer))
+    {
+        cleanupSDL(window, renderer);
+        return 1;
+    }
 
     bool running = true;
     bool menuOpen = false;
@@ -54,6 +61,7 @@ int main()
         SDL_RenderPresent(renderer);
     }
 
+    cleanupSprites();
     cleanupSDL(window, renderer);
     return 0;
 }

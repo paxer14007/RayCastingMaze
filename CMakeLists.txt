@@ -24,6 +24,7 @@ add_executable(RayCastingMaze
         Raycasting/Raycasting.cpp
         Rendering/Rendering.cpp
         Menu/Menu.cpp
+        Sprite/Sprite.cpp
 
 
 )
@@ -42,4 +43,11 @@ target_link_libraries(RayCastingMaze
 )
 
 file(COPY ${CMAKE_SOURCE_DIR}/assets DESTINATION ${CMAKE_BINARY_DIR})
+
+add_custom_target(CopyAssets ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/assets"
+        "${CMAKE_BINARY_DIR}/assets"
+        COMMENT "Copying assets..."
+)
 
