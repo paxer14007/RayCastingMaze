@@ -19,6 +19,15 @@ struct Sprite
     bool visible;
 };
 
+
+bool spawnEnemies(
+    SDL_Renderer* renderer,
+    int count,
+    const char* texturePath,
+    float worldHeight
+);
+
+
 bool loadSprite(
     SDL_Renderer* renderer,
     Sprite& sprite,
@@ -34,3 +43,5 @@ void destroySprite(Sprite& sprite);
 bool initializeSprites(SDL_Renderer* renderer);
 void cleanupSprites();
 void drawSprites(SDL_Renderer* renderer);
+
+const std::vector<Sprite>& getStaticSprites();

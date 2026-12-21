@@ -25,6 +25,10 @@ add_executable(RayCastingMaze
         Rendering/Rendering.cpp
         Menu/Menu.cpp
         Sprite/Sprite.cpp
+        Enemy/Enemy.cpp
+        Enemy/EnemyManager.cpp
+        Enemy/EnemyAI.cpp
+
 
 
 )

@@ -3,12 +3,12 @@
 #include "../Maze/Maze.h"
 #include "../Raycasting/Raycasting.h"
 #include "../Sprite/Sprite.h"
+#include "../Enemy/EnemyManager.h"
 
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
-std::vector<Sprite> sprites;
 // فاصله دیوار از دوربین برای هر ستون صفحه
 std::vector<float> zBuffer;
 

@@ -9,6 +9,8 @@
 #include "Rendering/Rendering.h"
 #include "Menu/Menu.h"
 #include "Sprite/Sprite.h"
+#include "Enemy/EnemyAI.h"
+#include "Enemy/EnemyManager.h"
 
 int main()
 {
@@ -25,6 +27,17 @@ int main()
         cleanupSDL(window, renderer);
         return 1;
     }
+    initializeEnemies(
+    renderer,
+    5,
+    "assets/Textures/Enemies/skeleton.png",
+    0.8f
+);
+
+
+   
+
+
 
     bool running = true;
     bool menuOpen = false;
@@ -52,6 +65,7 @@ int main()
 
         if (!menuOpen)
             updatePlayer(keys, deltaTime);
+            updateEnemies(deltaTime);
 
         renderGame(renderer);
 

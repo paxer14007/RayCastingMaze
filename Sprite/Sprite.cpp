@@ -4,12 +4,18 @@
 #include "../Settings/Settings.h"
 #include "../Player/Player.h"
 #include "../Rendering/Rendering.h"
+#include "../Maze/Maze.h"
+
+
 
 #include <SDL_image.h>
 
+#include <random>
 #include <algorithm>
 #include <cmath>
 #include <vector>
+
+#include "Enemy/EnemyManager.h"
 
 
 static std::vector<Sprite> sprites;
@@ -120,10 +126,22 @@ void drawSprites(SDL_Renderer* renderer)
         return;
 
     // مرتب‌سازی Spriteها از دورترین به نزدیک‌ترین
+
+
     std::vector<const Sprite*> sortedSprites;
 
-    for (const Sprite& sprite : sprites)
+    // اضافه کردن آیتم‌ها
+    for (const Sprite& sprite : getStaticSprites())
     {
+        if (sprite.visible && sprite.texture)
+            sortedSprites.push_back(&sprite);
+    }
+
+    // اضافه کردن دشمن‌ها
+    for (const Enemy& enemy : getEnemies())
+    {
+        const Sprite& sprite = enemy.sprite;
+
         if (sprite.visible && sprite.texture)
             sortedSprites.push_back(&sprite);
     }
@@ -156,11 +174,7 @@ void drawSprites(SDL_Renderer* renderer)
         const float transformY = invDet *
             (-planeY * relativeX + planeX * relativeY);
 
-        SDL_Log(
-    "Sprite: transformX=%.2f | transformY=%.2f",
-    transformX,
-    transformY
-);
+
 
         // Sprite پشت دوربین است
         if (transformY <= 0.01f)
@@ -176,12 +190,7 @@ void drawSprites(SDL_Renderer* renderer)
     screenX, 0, screenWidth - 1
 );
 
-        SDL_Log(
-            "Sprite depth: %.2f | Wall depth: %.2f | Screen X: %d",
-            transformY,
-            zBuffer[centerStripe],
-            screenX
-        );
+
 
         // محاسبه اندازه Sprite
         const int spriteHeight = static_cast<int>(
@@ -246,4 +255,92 @@ void drawSprites(SDL_Renderer* renderer)
             );
         }
     }
+}
+
+
+
+bool spawnEnemies(
+    SDL_Renderer* renderer,
+    int count,
+    const char* texturePath,
+    float worldHeight
+)
+{
+    static std::mt19937 rng(std::random_device{}());
+
+    std::uniform_int_distribution<int> position(
+        1, MAZE_SIZE - 2
+    );
+
+    int spawned = 0;
+    int attempts = 0;
+
+    const int maxAttempts = count * 100;
+
+    while (spawned < count && attempts < maxAttempts)
+    {
+        ++attempts;
+
+        const int x = position(rng);
+        const int y = position(rng);
+
+        // خانه نباید دیوار باشد
+        if (isWall(x, y))
+            continue;
+
+        const float spawnX = x + 0.5f;
+        const float spawnY = y + 0.5f;
+
+        // فاصله از بازیکن
+        const float dx = spawnX - playerX;
+        const float dy = spawnY - playerY;
+
+        if (dx * dx + dy * dy < 9.0f)
+            continue;
+
+        // فاصله از Spriteهای قبلی
+        bool occupied = false;
+
+        for (const Sprite& sprite : sprites)
+        {
+            const float sx = spawnX - sprite.x;
+            const float sy = spawnY - sprite.y;
+
+            if (sx * sx + sy * sy < 2.25f)
+            {
+                occupied = true;
+                break;
+            }
+        }
+
+        if (occupied)
+            continue;
+
+        Sprite enemy{};
+
+        if (!loadSprite(
+            renderer,
+            enemy,
+            texturePath,
+            spawnX,
+            spawnY,
+            worldHeight
+        ))
+        {
+            SDL_Log("Failed to load enemy: %s", IMG_GetError());
+            return false;
+        }
+
+        sprites.push_back(enemy);
+        ++spawned;
+    }
+
+    SDL_Log("Spawned %d enemies out of %d", spawned, count);
+
+    return spawned == count;
+}
+
+const std::vector<Sprite>& getStaticSprites()
+{
+    return sprites;
 }
